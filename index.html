@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+  <meta name="theme-color" content="#bff6ff">
+  <title>Debit Card</title>
+
+  <style>
+    :root {
+      --green: #20b84b;
+      --green-dark: #13973a;
+      --text: #111111;
+      --muted: #929792;
+
+      font-family:
+        Inter,
+        ui-rounded,
+        "SF Pro Display",
+        "SF Pro Text",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      background: #c8f6ff;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      position: relative;
+      width: min(100%,430px);
+      height: 100dvh;
+      margin: 0 auto;
+      overflow: hidden;
+      isolation: isolate;
+
+      background:
+        radial-gradient(
+          circle at 6% 6%,
+          rgba(255,255,255,.95) 0%,
+          rgba(255,248,173,.88) 16%,
+          transparent 36%
+        ),
+        radial-gradient(
+          circle at 95% 10%,
+          rgba(255,143,220,.88) 0%,
+          rgba(255,146,187,.55) 22%,
+          transparent 42%
+        ),
+        radial-gradient(
+          circle at 10% 92%,
+          rgba(105,241,255,.8) 0%,
+          rgba(115,226,255,.4) 22%,
+          transparent 42%
+        ),
+        radial-gradient(
+          circle at 92% 86%,
+          rgba(163,135,255,.82) 0%,
+          rgba(143,119,255,.42) 24%,
+          transparent 44%
+        ),
+        linear-gradient(
+          145deg,
+          #c9fff8 0%,
+          #b9efff 22%,
+          #cfe3ff 46%,
+          #ead4ff 72%,
+          #ffd9ec 100%
+        );
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: .24;
+      background-image:
+        radial-gradient(
+          rgba(255,255,255,.8) .85px,
+          transparent .95px
+        );
+      background-size: 5px 5px;
+    }
+
+    .app::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 280px;
+      height: 280px;
+      right: -130px;
+      top: 250px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      filter: blur(55px);
+      pointer-events: none;
+    }
+
+    @media (min-width:520px) {
+      body {
+        background: #b8d9f7;
+      }
+
+      .app {
+        height: calc(100dvh - 28px);
+        margin-top: 14px;
+        border-radius: 32px;
+        box-shadow:
+          0 30px 80px
+          rgba(67,71,126,.22);
+      }
+    }
+
+    .topbar {
+      height: 62px;
+      padding:
+        calc(10px + env(safe-area-inset-top))
+        17px
+        7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-icon,
+    .top-icon {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(255,255,255,.75);
+      box-shadow: 0 4px 13px rgba(87,86,137,.09);
+      font-size: 19px;
+      backdrop-filter: blur(10px);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .content {
+      height: calc(100% - 62px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: calc(105px + env(safe-area-inset-bottom));
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cards-window {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0 21px;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+    }
+
+    .cards-window::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cards-row {
+      display: flex;
+      gap: 13px;
+      width: max-content;
+      padding: 0 28px;
+    }
+
+    .bank-card {
+      position: relative;
+      width: min(76vw, 300px);
+      height: 174px;
+      flex: 0 0 auto;
+      overflow: hidden;
+      border-radius: 28px;
+      color: white;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      box-shadow: 0 12px 26px rgba(60,54,113,.18);
+      transform: scale(.97);
+      transition: transform .25s ease, opacity .25s ease;
+    }
+
+    .bank-card.active {
+      transform: scale(1);
+    }
+
+    .bank-card.purple {
+      background:
+        linear-gradient(
+          135deg,
+          #e2229e 0%,
+          #b72fe1 55%,
+          #9343f2 100%
+        );
+    }
+
+    .bank-card.blue {
+      background:
+        linear-gradient(
+          135deg,
+          #4246e8,
+          #6857f6
+        );
+    }
+
+    .bank-card.orange {
+      background:
+        linear-gradient(
+          135deg,
+          #ff9223,
+          #ffbd31
+        );
+    }
+
+    .bank-card.green {
+      background:
+        linear-gradient(
+          135deg,
+          #20bd72,
+          #17a65f
+        );
+    }
+
+    .bank-card::before {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      right: -70px;
+      top: -70px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.11);
+    }
+
+    .bank-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      left: -90px;
+      bottom: -115px;
+      border-radius: 50%;
+      background: rgba(38,24,135,.15);
+    }
+
+    .card-brand {
+      position: absolute;
+      z-index: 2;
+      left: 25px;
+      top: 20px;
+      font-size: 14px;
+      font-weight: 800;
+      opacity: .82;
+    }
+
+    .contactless {
+      position: absolute;
+      z-index: 2;
+      right: 23px;
+      top: 22px;
+      font-size: 26px;
+      transform: rotate(90deg);
+      opacity: .62;
+    }
+
+    .card-amount {
+      position: absolute;
+      z-index: 2;
+      left: 25px;
+      top: 62px;
+      display: flex;
+      align-items: baseline;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+    }
+
+    .card-dollar {
+      margin-right: 2px;
+      font-size: .78em;
+    }
+
+    .card-number {
+      position: absolute;
+      z-index: 2;
+      left: 25px;
+      bottom: 23px;
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      opacity: .93;
+    }
+
+    .card-dots {
+      height: 9px;
+      margin: -10px 0 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .card-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(83,87,132,.25);
+      transition: width .25s ease, background .25s ease;
+    }
+
+    .card-dot.active {
+      width: 18px;
+      background: #27b953;
+    }
+
+    .panel {
+      margin: 0 8px 12px;
+      padding: 23px 23px 22px;
+      border-radius: 28px;
+      background: rgba(255,255,255,.84);
+      border: 1px solid rgba(255,255,255,.78);
+      box-shadow: 0 8px 22px rgba(82,82,132,.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .panel-title {
+      margin-bottom: 18px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -.025em;
+    }
+
+    .amount-value {
+      margin-bottom: 25px;
+      display: flex;
+      align-items: baseline;
+      font-size: 30px;
+      font-weight: 950;
+      letter-spacing: -.04em;
+    }
+
+    .money-symbol {
+      margin-right: 2px;
+    }
+
+    .range-wrap {
+      position: relative;
+    }
+
+    .slider {
+      --progress: 21%;
+      width: 100%;
+      height: 7px;
+      margin: 0;
+      display: block;
+      appearance: none;
+      -webkit-appearance: none;
+      border-radius: 99px;
+      outline: none;
+      background:
+        linear-gradient(
+          to right,
+          var(--green) 0%,
+          var(--green) var(--progress),
+          #555663 var(--progress),
+          #555663 100%
+        );
+    }
+
+    .slider::-webkit-slider-thumb {
+      width: 19px;
+      height: 19px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 2px 6px rgba(23,131,56,.24);
+      cursor: pointer;
+    }
+
+    .slider::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border: none;
+      border-radius: 50%;
+      background: var(--green);
+      cursor: pointer;
+    }
+
+    .range-labels {
+      margin-top: 11px;
+      display: flex;
+      justify-content: space-between;
+      color: #858b86;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 10px;
+    }
+
+    .period-button {
+      height: 47px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      color: #161716;
+      background: rgba(231,232,245,.86);
+      font-size: 12px;
+      font-weight: 800;
+      transition:
+        transform .14s ease,
+        color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease;
+    }
+
+    .period-button:active {
+      transform: scale(.95);
+    }
+
+    .period-button.selected {
+      color: white;
+      background:
+        linear-gradient(
+          180deg,
+          #22bd50,
+          #1aad45
+        );
+      box-shadow: 0 8px 18px rgba(27,181,71,.22);
+    }
+
+    .info-grid {
+      margin: 0 8px 15px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-card {
+      min-height: 117px;
+      padding: 20px;
+      border-radius: 25px;
+      background: rgba(255,255,255,.84);
+      border: 1px solid rgba(255,255,255,.78);
+      box-shadow: 0 8px 22px rgba(82,82,132,.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .info-label {
+      margin-bottom: 25px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .info-value {
+      display: flex;
+      align-items: baseline;
+      font-size: 27px;
+      font-weight: 950;
+      letter-spacing: -.04em;
+    }
+
+    .bottom-cta-wrap {
+      position: absolute;
+      z-index: 30;
+      left: 8px;
+      right: 8px;
+      bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .cta {
+      width: 100%;
+      height: 67px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      color: white;
+      background:
+        linear-gradient(
+          180deg,
+          #23bb4d,
+          #18aa42
+        );
+      border: 1px solid rgba(255,255,255,.28);
+      box-shadow: 0 11px 26px rgba(23,168,63,.24);
+      transition: transform .14s ease;
+    }
+
+    .cta:active {
+      transform: scale(.985);
+    }
+
+    .cta-check {
+      width: 29px;
+      height: 17px;
+      border-left: 5px solid white;
+      border-bottom: 5px solid white;
+      transform: translateY(-3px) rotate(-45deg);
+    }
+
+    .success {
+      position: absolute;
+      z-index: 100;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: rgba(202,239,255,.72);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .success.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .final-check {
+      position: relative;
+      z-index: 5;
+      width: 105px;
+      height: 105px;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: scale(.2) rotate(-15deg);
+      border-radius: 50%;
+      background:
+        linear-gradient(
+          145deg,
+          #49e77f,
+          #16b84d
+        );
+      box-shadow:
+        0 13px 32px rgba(22,182,73,.28),
+        0 0 0 11px rgba(42,206,94,.08);
+    }
+
+    .success.visible .final-check {
+      animation:
+        checkPop .65s
+        cubic-bezier(.18,1.45,.25,1)
+        forwards;
+    }
+
+    @keyframes checkPop {
+      0% {
+        opacity: 0;
+        transform: scale(.2) rotate(-15deg);
+      }
+
+      65% {
+        opacity: 1;
+        transform: scale(1.15) rotate(2deg);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+      }
+    }
+
+    .final-check-mark {
+      width: 48px;
+      height: 27px;
+      border-left: 8px solid white;
+      border-bottom: 8px solid white;
+      transform: translateY(-6px) rotate(-45deg);
+      border-radius: 2px;
+    }
+
+    .confetti-layer {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 14px;
+      opacity: 0;
+      border-radius: 2px;
+      will-change: transform, opacity;
+    }
+
+    .celebration-ring {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      top: 50%;
+      width: 105px;
+      height: 105px;
+      transform: translate(-50%,-50%) scale(.5);
+      opacity: 0;
+      border: 3px solid rgba(37,201,88,.25);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .success.visible .celebration-ring.one {
+      animation: ringBurst .9s ease-out .15s forwards;
+    }
+
+    .success.visible .celebration-ring.two {
+      animation: ringBurst 1s ease-out .27s forwards;
+    }
+
+    @keyframes ringBurst {
+      0% {
+        opacity: .7;
+        transform: translate(-50%,-50%) scale(.55);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%,-50%) scale(2.2);
+      }
+    }
+
+    @media (max-height:720px) {
+      .bank-card {
+        width: min(74vw, 260px);
+        height: 150px;
+      }
+
+      .card-amount {
+        top: 54px;
+        font-size: 29px;
+      }
+
+      .card-number {
+        bottom: 18px;
+        font-size: 13px;
+      }
+
+      .panel {
+        padding: 18px 20px;
+      }
+
+      .period-button {
+        height: 42px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div
+    class="app"
+    id="app"
+  >
+    <header class="topbar">
+      <div class="user-icon">👤</div>
+
+      <div class="top-actions">
+        <div class="top-icon">⌕</div>
+        <div class="top-icon">♧</div>
+      </div>
+    </header>
+
+    <main
+      class="content"
+      id="content"
+    >
+      <section
+        class="cards-window"
+        id="cardsWindow"
+      >
+        <div
+          class="cards-row"
+          id="cardsRow"
+        >
+          <div class="bank-card blue">
+            <div class="card-brand">BANK</div>
+            <div class="contactless">)))</div>
+
+            <div class="card-amount">
+              <span class="card-dollar">$</span>
+              <span class="js-card-amount">25,000</span>
+            </div>
+
+            <div class="card-number">4562 7812 3490 ****</div>
+          </div>
+
+          <div class="bank-card purple">
+            <div class="card-brand">BANK</div>
+            <div class="contactless">)))</div>
+
+            <div class="card-amount">
+              <span class="card-dollar">$</span>
+              <span class="js-card-amount">25,000</span>
+            </div>
+
+            <div class="card-number">5412 9301 7284 ****</div>
+          </div>
+
+          <div class="bank-card orange">
+            <div class="card-brand">BANK</div>
+            <div class="contactless">)))</div>
+
+            <div class="card-amount">
+              <span class="card-dollar">$</span>
+              <span class="js-card-amount">25,000</span>
+            </div>
+
+            <div class="card-number">3819 5602 1169 ****</div>
+          </div>
+
+          <div class="bank-card green">
+            <div class="card-brand">BANK</div>
+            <div class="contactless">)))</div>
+
+            <div class="card-amount">
+              <span class="card-dollar">$</span>
+              <span class="js-card-amount">25,000</span>
+            </div>
+
+            <div class="card-number">6238 1157 9021 ****</div>
+          </div>
+        </div>
+      </section>
+
+      <div
+        class="card-dots"
+        id="cardDots"
+      ></div>
+
+      <section class="panel">
+        <div class="panel-title">Select Amount</div>
+
+        <div class="amount-value">
+          <span class="money-symbol">$</span>
+          <span id="amountNumber">25,000</span>
+        </div>
+
+        <div class="range-wrap">
+          <input
+            class="slider"
+            id="amountSlider"
+            type="range"
+            min="5000"
+            max="100000"
+            step="1000"
+            value="25000"
+          >
+
+          <div class="range-labels">
+            <span>$5,000</span>
+            <span>$100,000</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Select Period</div>
+
+        <div class="period-grid">
+          <button
+            class="period-button"
+            data-period="4"
+            type="button"
+          >
+            4 months
+          </button>
+
+          <button
+            class="period-button selected"
+            data-period="6"
+            type="button"
+          >
+            6 months
+          </button>
+
+          <button
+            class="period-button"
+            data-period="9"
+            type="button"
+          >
+            9 months
+          </button>
+
+          <button
+            class="period-button"
+            data-period="12"
+            type="button"
+          >
+            12 months
+          </button>
+
+          <button
+            class="period-button"
+            data-period="16"
+            type="button"
+          >
+            16 months
+          </button>
+
+          <button
+            class="period-button"
+            data-period="24"
+            type="button"
+          >
+            24 months
+          </button>
+        </div>
+      </section>
+
+      <section class="info-grid">
+        <div class="info-card">
+          <div class="info-label">Status</div>
+
+          <div class="info-value">
+            <span class="money-symbol">$</span>
+            <span id="statusAmount">25,000</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-label">Period</div>
+          <div
+            class="info-value"
+            id="statusPeriod"
+          >
+            6
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="bottom-cta-wrap">
+      <button
+        class="cta"
+        id="cta"
+        type="button"
+      >
+        <div class="cta-check"></div>
+      </button>
+    </div>
+
+    <div
+      class="success"
+      id="success"
+    >
+      <div
+        class="confetti-layer"
+        id="confettiLayer"
+      ></div>
+
+      <div class="celebration-ring one"></div>
+      <div class="celebration-ring two"></div>
+
+      <div class="final-check">
+        <div class="final-check-mark"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slider = document.querySelector("#amountSlider");
+    const amountNumber = document.querySelector("#amountNumber");
+    const statusAmount = document.querySelector("#statusAmount");
+    const statusPeriod = document.querySelector("#statusPeriod");
+    const cardAmounts = document.querySelectorAll(".js-card-amount");
+    const periodButtons = document.querySelectorAll(".period-button");
+    const cardsWindow = document.querySelector("#cardsWindow");
+    const cards = [...document.querySelectorAll(".bank-card")];
+    const cardDots = document.querySelector("#cardDots");
+    const cta = document.querySelector("#cta");
+    const success = document.querySelector("#success");
+    const confettiLayer = document.querySelector("#confettiLayer");
+
+    const state = {
+      amount: 25000,
+      period: 6,
+      activeCard: 0
+    };
+
+    function formatMoney(value) {
+      return Number(value).toLocaleString("en-US");
+    }
+
+    function updateAmount() {
+      const value = Number(slider.value);
+      state.amount = value;
+
+      const formatted = formatMoney(value);
+
+      amountNumber.textContent = formatted;
+      statusAmount.textContent = formatted;
+
+      cardAmounts.forEach((element) => {
+        element.textContent = formatted;
+      });
+
+      const min = Number(slider.min);
+      const max = Number(slider.max);
+      const percentage = ((value - min) / (max - min)) * 100;
+
+      slider.style.setProperty("--progress", `${percentage}%`);
+    }
+
+    slider.addEventListener("input", updateAmount);
+
+    periodButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        periodButtons.forEach((item) => {
+          item.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+        state.period = Number(button.dataset.period);
+        statusPeriod.textContent = state.period;
+      });
+    });
+
+    function renderDots() {
+      cardDots.innerHTML = "";
+
+      cards.forEach((card, index) => {
+        const dot = document.createElement("span");
+        dot.className = "card-dot" + (index === state.activeCard ? " active" : "");
+        cardDots.appendChild(dot);
+
+        card.classList.toggle("active", index === state.activeCard);
+      });
+    }
+
+    function detectActiveCard() {
+      const windowRect = cardsWindow.getBoundingClientRect();
+      const center = windowRect.left + windowRect.width / 2;
+
+      let nearestIndex = 0;
+      let nearestDistance = Infinity;
+
+      cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
+        const cardCenter = rect.left + rect.width / 2;
+        const distance = Math.abs(center - cardCenter);
+
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
+        }
+      });
+
+      if (nearestIndex !== state.activeCard) {
+        state.activeCard = nearestIndex;
+        renderDots();
+      }
+    }
+
+    let scrollFrame = null;
+
+    cardsWindow.addEventListener(
+      "scroll",
+      () => {
+        if (scrollFrame) cancelAnimationFrame(scrollFrame);
+        scrollFrame = requestAnimationFrame(detectActiveCard);
+      },
+      { passive: true }
+    );
+
+    cards.forEach((card, index) => {
+      card.addEventListener("click", () => {
+        card.scrollIntoView({
+          behavior: "smooth",
+          inline: "center",
+          block: "nearest"
+        });
+
+        state.activeCard = index;
+        renderDots();
+      });
+    });
+
+    function createConfetti() {
+      confettiLayer.innerHTML = "";
+
+      const colors = [
+        "#20c55a",
+        "#54df7d",
+        "#ffd84d",
+        "#ff7b5d",
+        "#8d68f8",
+        "#4bc7f1",
+        "#ff60a8",
+        "#ffffff"
+      ];
+
+      const count = 90;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const distance = 100 + Math.random() * 230;
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+        const rotation = Math.random() * 720;
+        const width = 5 + Math.random() * 7;
+        const height = 7 + Math.random() * 12;
+
+        piece.style.width = `${width}px`;
+        piece.style.height = `${height}px`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+        confettiLayer.appendChild(piece);
+
+        piece.animate(
+          [
+            {
+              opacity: 0,
+              transform: `
+                translate(-50%, -50%)
+                scale(.25)
+                rotate(0deg)
+              `
+            },
+            {
+              opacity: 1,
+              offset: .08
+            },
+            {
+              opacity: 1,
+              transform: `
+                translate(
+                  calc(-50% + ${x * .65}px),
+                  calc(-50% + ${y * .65}px)
+                )
+                scale(1)
+                rotate(${rotation * .6}deg)
+              `,
+              offset: .55
+            },
+            {
+              opacity: 0,
+              transform: `
+                translate(
+                  calc(-50% + ${x}px),
+                  calc(-50% + ${y + 110}px)
+                )
+                scale(.85)
+                rotate(${rotation}deg)
+              `
+            }
+          ],
+          {
+            duration: 1200 + Math.random() * 700,
+            delay: Math.random() * 180,
+            easing: "cubic-bezier(.13,.67,.25,1)",
+            fill: "forwards"
+          }
+        );
+      }
+    }
+
+    cta.addEventListener("click", () => {
+      success.classList.remove("visible");
+      confettiLayer.innerHTML = "";
+
+      void success.offsetWidth;
+
+      success.classList.add("visible");
+      createConfetti();
+
+      window.setTimeout(() => {
+        success.classList.remove("visible");
+      }, 2600);
+    });
+
+    success.addEventListener("click", () => {
+      success.classList.remove("visible");
+    });
+
+    requestAnimationFrame(() => {
+      if (cards[0]) {
+        cards[0].scrollIntoView({
+          inline: "center",
+          block: "nearest"
+        });
+      }
+
+      renderDots();
+    });
+
+    updateAmount();
+    renderDots();
+  </script>
+</body>
+</html>
